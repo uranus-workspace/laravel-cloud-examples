@@ -16,6 +16,6 @@ class ExampleTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertJson(['orders' => 1, 'latest' => ['customer' => 'Ana']]);
+            ->assertJson(['orders' => 1, 'latest' => ['customer' => 'Ana', 'total' => 'USD 49.00']]);
     }
 }
