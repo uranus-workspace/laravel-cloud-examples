@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class DocumentController extends Controller
 {
-    /** Types the app accepts, by extension. Buckets delete .html and .htm files anyway. */
+    /** Types the app accepts, by extension. HTML stays out: Cloud documents that buckets remove .html and .htm files. */
     private const EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'txt'];
 
     public function index(): View
