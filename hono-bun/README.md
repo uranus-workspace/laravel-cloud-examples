@@ -20,6 +20,7 @@ The commit history follows the tutorial, including the deploys that failed.
 ```bash
 bun install
 export DATABASE_URL=postgres://localhost/hono_bun
+export DB_SSL=false
 bun run migrate
 bun run start
 bun test
