@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->char('currency', 3);
+            // Existing rows need a value before the column can be NOT NULL.
+            $table->char('currency', 3)->default('USD');
         });
     }
 
