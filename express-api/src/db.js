@@ -11,7 +11,10 @@ export function createPool() {
     max: Number(process.env.DB_POOL_MAX ?? 5),
     idleTimeoutMillis: 30_000,
     // Laravel Cloud Postgres only accepts TLS connections, and node-postgres does
-    // not use TLS unless asked. DB_SSL=false is for a local database without it.
-    ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: true },
+    // not use TLS unless asked. The server certificate is issued for the
+    // provider's own host name, not the *.pg.laravel.cloud name in DATABASE_URL,
+    // so a hostname check fails. This encrypts without that check, which is what
+    // libpq's sslmode=require does. DB_SSL=false is for a local database.
+    ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
   });
 }
