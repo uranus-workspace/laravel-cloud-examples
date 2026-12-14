@@ -28,7 +28,10 @@ class DocumentController extends Controller
         ]);
 
         $file = $request->file('document');
+        // Cloud's bucket disk has 'throw' => false: a failed write returns false
+        // instead of throwing, so check it before saving a row that points nowhere.
         $path = $file->store('documents');
+        abort_if($path === false, 503, 'Could not store the file.');
 
         Document::create([
             'name' => $file->getClientOriginalName(),
