@@ -15,7 +15,7 @@ class Check extends Model
     /** Keep milliseconds: the queue wait is often under a second. */
     protected $dateFormat = 'Y-m-d H:i:s.v';
 
-    protected $fillable = ['id', 'site_id', 'status', 'duration_ms', 'error', 'attempts', 'dispatched_at', 'started_at', 'finished_at'];
+    protected $fillable = ['id', 'site_id', 'status', 'duration_ms', 'error', 'attempts', 'worker', 'dispatched_at', 'started_at', 'finished_at'];
 
     protected function casts(): array
     {

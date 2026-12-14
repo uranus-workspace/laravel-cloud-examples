@@ -52,6 +52,8 @@ class CheckSite implements ShouldQueue
             'dispatched_at' => $check->dispatched_at ?? $this->dispatchedAt,
             'started_at' => $check->started_at ?? now(),
             'attempts' => $this->attempts(),
+            // The host name tells the workers apart, which shows the queue scaling out.
+            'worker' => gethostname(),
         ])->save();
 
         $start = hrtime(true);
