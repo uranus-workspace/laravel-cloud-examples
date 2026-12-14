@@ -56,8 +56,10 @@ class SimulateOrders extends Command
     /** What every request in this app does: write an order, then read it back by the customer's name. */
     private function placeOrder(): void
     {
-        $order = Order::create(['customer' => 'Customer '.random_int(1, 1_000_000), 'total_cents' => random_int(500, 50000)]);
-        Order::where('customer', $order->customer)->firstOrFail();
+        $cents = random_int(500, 50000);
+        // Expand: write both columns, keep reading the old one.
+        $order = Order::create(['customer' => 'Customer '.random_int(1, 1_000_000), 'total_cents' => $cents, 'amount_cents' => $cents]);
+        Order::where('customer', $order->customer)->valueOrFail('total_cents');
     }
 
     private function flush(string $release, int $ok, int $errors, ?string $lastError, Carbon $start): void
