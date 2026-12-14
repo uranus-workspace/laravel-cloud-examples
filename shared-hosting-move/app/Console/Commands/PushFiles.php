@@ -16,10 +16,19 @@ class PushFiles extends Command
         $from = Storage::disk($this->argument('from'));
         $to = Storage::disk($this->argument('to'));
 
+        // One listing of the destination instead of a request per file, so a
+        // second run after an interrupted one only sends what is missing.
+        $existing = array_flip($to->allFiles());
+
         $copied = $skipped = 0;
 
         foreach ($from->allFiles() as $path) {
-            if ($to->exists($path)) {
+            // Dotfiles such as .gitignore are part of the repository, not uploads.
+            if (str_starts_with(basename($path), '.')) {
+                continue;
+            }
+
+            if (isset($existing[$path])) {
                 $skipped++;
 
                 continue;
