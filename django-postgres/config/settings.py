@@ -42,6 +42,11 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Cloud terminates TLS and forwards the original scheme.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# HSTS is set on the environment (Network settings), not by Django.
+SILENCED_SYSTEM_CHECKS = ["security.W004"]
 
 
 # Application definition
@@ -149,11 +154,3 @@ LOGGING = {
 }
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
