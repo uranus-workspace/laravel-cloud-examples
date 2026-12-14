@@ -57,7 +57,6 @@ class SimulateOrders extends Command
     private function placeOrder(): void
     {
         $cents = random_int(500, 50000);
-        // Switch: only the new column from here on.
         $order = Order::create(['customer' => 'Customer '.random_int(1, 1_000_000), 'amount_cents' => $cents]);
         Order::where('customer', $order->customer)->valueOrFail('amount_cents');
     }
