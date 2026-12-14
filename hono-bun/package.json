@@ -1,0 +1,13 @@
+{
+  "name": "hono-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "migrate": "bun scripts/migrate.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "hono": "^5.0.3"
+  }
+}
