@@ -15,6 +15,15 @@ The commit history is the tutorial: a column rename done in one deploy, then the
 
 `GET /` returns the latest orders and the totals per release as JSON.
 
+## The history
+
+| Commit | Change | Errors during the deploy |
+| --- | --- | --- |
+| Rename `customer_name` to `customer` in one deploy | rename and new code together | 163, all from the old release |
+| Add `amount_cents` next to `total_cents` and write both | expand | 0 |
+| Backfill `amount_cents` and switch reads and writes to it | migrate | 0 |
+| Drop `total_cents` once no release uses it | contract | 0 |
+
 ## Run it locally
 
 ```bash
