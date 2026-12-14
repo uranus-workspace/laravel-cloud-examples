@@ -1,0 +1,11 @@
+[project]
+name = "django-postgres"
+version = "0.1.0"
+description = "A small Django and Postgres app, set up to run on Laravel Cloud"
+requires-python = ">=3.13"
+dependencies = [
+    "dj-database-url>=3.1.2",
+    "django>=6.1.4",
+    "gunicorn>=27.0.1",
+    "psycopg[binary]>=3.3.10",
+]

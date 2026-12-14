@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Links</title>
+  <link rel="stylesheet" href="{% static 'links/site.css' %}">
+</head>
+<body>
+  <h1>Links</h1>
+  <p class="meta">Served over {% if secure %}HTTPS{% else %}HTTP{% endif %}.</p>
+  <ul>
+    {% for link in links %}
+      <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+    {% empty %}
+      <li>No links yet. Add some in the admin.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
