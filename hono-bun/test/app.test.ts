@@ -30,3 +30,13 @@ test('a short link redirects and an unknown one is a 404', async () => {
   expect((await createApp(fake([{ url: 'https://laravel.com/' }])).request('/abc234')).headers.get('location')).toBe('https://laravel.com/');
   expect((await createApp(fake([])).request('/abc234')).status).toBe(404);
 });
+
+test('the short URL uses the forwarded scheme', async () => {
+  const app = createApp(fake([{ code: 'abc234', url: 'https://laravel.com/', hits: 0 }]));
+  const res = await app.request('http://links.example/links', {
+    method: 'POST',
+    headers: { 'x-forwarded-proto': 'https' },
+    body: JSON.stringify({ url: 'https://laravel.com' }),
+  });
+  expect((await res.json()).short_url).toBe('https://links.example/abc234');
+});

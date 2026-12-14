@@ -11,6 +11,16 @@ function newCode(): string {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
 
+// Laravel Cloud terminates HTTPS at its edge and forwards plain HTTP, so the
+// request URL Bun sees starts with http://. The public scheme is in
+// X-Forwarded-Proto. The app is only reachable through Cloud's proxy, so the
+// header can be trusted here.
+function origin(request: Request): string {
+  const url = new URL(request.url);
+  const proto = request.headers.get('x-forwarded-proto') ?? url.protocol.replace(':', '');
+  return `${proto}://${url.host}`;
+}
+
 export function createApp(sql: Query) {
   const app = new Hono();
 
@@ -40,7 +50,7 @@ export function createApp(sql: Query) {
     }
 
     const [link] = await sql`insert into links (code, url) values (${newCode()}, ${url.href}) returning code, url, hits, created_at`;
-    return c.json(link, 201);
+    return c.json({ ...link, short_url: `${origin(c.req.raw)}/${link.code}` }, 201);
   });
 
   app.get('/links/:code', async (c) => {
