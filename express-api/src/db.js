@@ -10,5 +10,8 @@ export function createPool() {
     connectionString: process.env.DATABASE_URL,
     max: Number(process.env.DB_POOL_MAX ?? 5),
     idleTimeoutMillis: 30_000,
+    // Laravel Cloud Postgres only accepts TLS connections, and node-postgres does
+    // not use TLS unless asked. DB_SSL=false is for a local database without it.
+    ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: true },
   });
 }

@@ -18,6 +18,7 @@ The commit history follows the tutorial. The first commit listens on `0.0.0.0`, 
 ```bash
 npm install
 export DATABASE_URL=postgres://localhost/express_api
+export DB_SSL=false
 npm run migrate
 npm start
 npm test
