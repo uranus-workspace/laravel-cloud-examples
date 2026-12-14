@@ -26,6 +26,7 @@ Without `DATABASE_URL` it uses SQLite.
 | Start command | Cloud's Gunicorn command, unchanged |
 | Startup and readiness check | `/ready` |
 | Liveness check | `/up` |
+| HSTS | on, in the environment's network settings |
 
 Attach a Postgres database in the same region as the environment. Cloud sets `DATABASE_URL`, `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `STATIC_ROOT` and `STATIC_URL`; `config/settings.py` reads them.
 
