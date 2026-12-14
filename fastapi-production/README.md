@@ -16,7 +16,7 @@ uv run uvicorn app.main:app --reload
 | Setting | Value |
 | --- | --- |
 | Root directory | `fastapi-production` |
-| Start command | `uvicorn app.main:app --host :: --port $PORT --proxy-headers --forwarded-allow-ips='*' --timeout-graceful-shutdown 20` |
+| Start command | `uvicorn 'app.main:app' --host :: --port $PORT --no-access-log --timeout-keep-alive 75 --timeout-graceful-shutdown 20` |
 | Deploy command | `alembic upgrade head` |
 | Startup and readiness check | `/ready` |
 | Liveness check | `/up` |
@@ -27,5 +27,5 @@ Attach a Postgres database in the same region as the environment. Cloud sets `DA
 
 - `GET /up` answers while the process runs.
 - `GET /ready` answers 200 only when Postgres does.
-- `GET /whoami` shows the scheme and client address the app sees behind the proxy.
+- `GET /whoami` shows the scheme and client address the app sees behind Cloud's proxy (https and the visitor's address with the default start command).
 - `GET /bookmarks`, `POST /bookmarks` with `{"url": "...", "title": "..."}`.

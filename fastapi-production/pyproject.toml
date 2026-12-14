@@ -1,7 +1,7 @@
 [project]
 name = "fastapi-production"
 version = "0.1.0"
-description = "Add your description here"
+description = "A bookmarks API in FastAPI, set up to run on Laravel Cloud"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

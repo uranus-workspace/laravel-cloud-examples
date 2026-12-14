@@ -43,8 +43,8 @@ def ready(session: Session = Depends(get_session)):
 
 @app.get("/whoami")
 def whoami(request: Request):
-    # Shows what the app sees behind Cloud's proxy. With --proxy-headers the
-    # scheme is https and client is the visitor, not the proxy.
+    # Shows what the app sees behind Cloud's proxy: on Cloud the scheme is
+    # https and client is the visitor, not the proxy.
     return {"scheme": request.url.scheme, "client": request.client.host if request.client else None}
 
 
