@@ -1,0 +1,104 @@
+# Tests the three first-deploy apps and, when they pass on main, asks
+# Laravel Cloud to deploy the exact commit that was tested.
+#
+# Each Cloud environment has push to deploy turned off and a deploy hook
+# turned on. The hook URLs live in repository secrets:
+#   CLOUD_HOOK_FIRST_DEPLOY_PHP, CLOUD_HOOK_FIRST_DEPLOY_RUST, CLOUD_HOOK_FIRST_DEPLOY_GO
+name: first-deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['first-deploy/**', '.github/workflows/first-deploy.yml']
+  pull_request:
+    paths: ['first-deploy/**', '.github/workflows/first-deploy.yml']
+
+concurrency:
+  group: first-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: first-deploy/php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: first-deploy/php/package-lock.json
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci --audit false
+      # The feature tests render Inertia pages, which read the Vite manifest.
+      - run: npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/laravel
+    defaults:
+      run:
+        working-directory: first-deploy/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: first-deploy/rust
+      - run: cargo test
+
+  go:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/laravel
+    defaults:
+      run:
+        working-directory: first-deploy/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: first-deploy/go/go.mod
+          cache-dependency-path: first-deploy/go/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [php, rust, go]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [PHP, RUST, GO]
+    steps:
+      - name: Trigger the Laravel Cloud deploy hook
+        env:
+          HOOK: ${{ secrets[format('CLOUD_HOOK_FIRST_DEPLOY_{0}', matrix.app)] }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "No deploy hook secret for ${{ matrix.app }}, skipping."
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST "$HOOK?commit_hash=${{ github.sha }}"
