@@ -49,3 +49,14 @@ test('updating a missing task is a 404', async () => {
   const app = createApp(fakeDb(() => ({ rows: [] })));
   assert.equal((await request(app, 'PATCH', '/tasks/9', { done: true })).status, 404);
 });
+
+test('whoami trusts the forwarded protocol', async () => {
+  const app = createApp(fakeDb(() => []));
+  const server = app.listen(0);
+  try {
+    const res = await fetch(`http://localhost:${server.address().port}/whoami`, { headers: { 'x-forwarded-proto': 'https' } });
+    assert.equal((await res.json()).protocol, 'https');
+  } finally {
+    server.close();
+  }
+});

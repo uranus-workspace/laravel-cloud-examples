@@ -2,6 +2,10 @@ import express from 'express';
 
 export function createApp(db) {
   const app = express();
+  // Laravel Cloud terminates HTTPS at its edge and forwards plain HTTP with
+  // X-Forwarded-* headers. Trusting them makes req.protocol report https.
+  // The app is only reachable through Cloud's proxy, so trusting it is safe.
+  app.set('trust proxy', true);
   app.use(express.json({ limit: '100kb' }));
 
   // Liveness: the process answers. No database call, so a slow database
