@@ -18,6 +18,7 @@ class SimulateOrdersTest extends TestCase
         $this->assertGreaterThan(10, Order::count());
         $this->assertSame(Order::count(), (int) TrafficSample::sum('ok'));
         $this->assertSame(0, (int) TrafficSample::sum('errors'));
+        $this->assertGreaterThanOrEqual(2, TrafficSample::count());
     }
 
     public function test_the_home_page_shows_traffic_by_release(): void

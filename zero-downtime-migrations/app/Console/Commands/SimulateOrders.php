@@ -40,7 +40,7 @@ class SimulateOrders extends Command
                 report($e);
             }
 
-            if (now()->diffInSeconds($start) >= (int) $this->option('flush')) {
+            if ($start->diffInSeconds(now()) >= (int) $this->option('flush')) {
                 $this->flush($release, $ok, $errors, $lastError, $start);
                 [$ok, $errors, $lastError, $start] = [0, 0, null, now()];
             }
