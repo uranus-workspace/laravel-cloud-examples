@@ -12,7 +12,7 @@ class ExampleTest extends TestCase
 
     public function test_the_home_page_counts_orders(): void
     {
-        Order::create(['customer' => 'Ana', 'total_cents' => 4900]);
+        Order::create(['customer' => 'Ana', 'total_cents' => 4900, 'currency' => 'USD']);
 
         $this->get('/')
             ->assertOk()

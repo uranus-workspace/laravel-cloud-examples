@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         foreach ([['Ana', 4900], ['Bruno', 12900], ['Carla', 2500]] as [$customer, $total]) {
-            Order::create(['customer' => $customer, 'total_cents' => $total]);
+            Order::create(['customer' => $customer, 'total_cents' => $total, 'currency' => 'USD']);
         }
     }
 }

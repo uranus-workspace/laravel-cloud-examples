@@ -11,7 +11,7 @@ Route::get('/', function () {
         'orders' => Order::count(),
         'latest' => $latest ? [
             'customer' => $latest->customer,
-            'total' => Price::format($latest->total_cents),
+            'total' => Price::format($latest->total_cents, $latest->currency),
         ] : null,
     ]);
 });

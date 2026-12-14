@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $fillable = ['customer', 'total_cents'];
+    protected $fillable = ['customer', 'total_cents', 'currency'];
 }
