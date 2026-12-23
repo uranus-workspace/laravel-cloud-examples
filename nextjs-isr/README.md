@@ -9,9 +9,9 @@ When a Redis or Valkey cache is attached, `cache-handler.js` keeps the page cach
 | Setting | Value |
 | --- | --- |
 | Root directory | `nextjs-isr` |
-| Build command | `npm ci --audit false && npm run build` |
-| Start command | `npm start` |
-| Deploy command | `npm run migrate` |
+| Build command | `npm run migrate` then `npm run build` (Cloud runs `npm ci` first) |
+| Start command | `node_modules/.bin/next start` |
+| Deploy command | none |
 | Database | Postgres, same region as the app |
 | Cache | Valkey, same region as the app |
 | Variables | `ADMIN_TOKEN` |
@@ -36,5 +36,9 @@ curl -X POST localhost:3000/api/prices \
   -H "content-type: application/json" \
   -d '{"sku":"mug","price_cents":1500}'
 ```
+
+The migration runs in the build because `next build` prerenders `/prices`, which reads the products table. Laravel Cloud runs the deploy command after the build, so a migration there comes too late for the first build.
+
+The start command calls Next.js directly. Through `npm start`, npm exits on SIGTERM and leaves the Next.js process behind.
 
 Tests: `npm test`. The round-trip test runs only when `REDIS_URL` is set.
