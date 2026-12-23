@@ -8,6 +8,15 @@ const TTL_SECONDS = 24 * 60 * 60;
 const PREFIX = "next:";
 
 let client;
+let ready;
+
+// The first request after a start would otherwise miss while the TLS
+// connection is still opening. Wait for it, but never more than a second.
+async function connected() {
+  redis();
+  await Promise.race([ready, new Promise((r) => setTimeout(r, 1000))]);
+  return client;
+}
 
 function redis() {
   if (!client) {
@@ -26,7 +35,7 @@ function redis() {
       },
     });
     client.on("error", (err) => console.error("cache: redis error", err.message));
-    client.connect().catch(() => {});
+    ready = client.connect().catch(() => {});
   }
   return client;
 }
@@ -58,7 +67,7 @@ function tagsOf(data, ctx) {
 export default class CacheHandler {
   async get(key) {
     try {
-      const stored = await redis().get(PREFIX + key);
+      const stored = await (await connected()).get(PREFIX + key);
       return stored ? JSON.parse(stored, reviver) : null;
     } catch (err) {
       // A cache that cannot answer is a miss: the page renders again.
@@ -70,7 +79,7 @@ export default class CacheHandler {
   async set(key, data, ctx) {
     try {
       const entry = JSON.stringify({ value: data, lastModified: Date.now() }, replacer);
-      const multi = redis().multi().set(PREFIX + key, entry, { EX: TTL_SECONDS });
+      const multi = (await connected()).multi().set(PREFIX + key, entry, { EX: TTL_SECONDS });
       for (const tag of tagsOf(data, ctx)) {
         multi.sAdd(`${PREFIX}tag:${tag}`, key).expire(`${PREFIX}tag:${tag}`, TTL_SECONDS);
       }
@@ -84,8 +93,8 @@ export default class CacheHandler {
     try {
       for (const tag of [tags].flat()) {
         const setKey = `${PREFIX}tag:${tag}`;
-        const keys = await redis().sMembers(setKey);
-        await redis().del([setKey, ...keys.map((k) => PREFIX + k)]);
+        const keys = await (await connected()).sMembers(setKey);
+        await client.del([setKey, ...keys.map((k) => PREFIX + k)]);
       }
     } catch (err) {
       // Entries expire on their own; the page is at most one TTL stale.
