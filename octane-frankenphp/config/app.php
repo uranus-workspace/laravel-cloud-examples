@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    // scoped or singleton. Only the README's leak demo sets singleton.
+    // scoped, singleton or warm. Only the README's leak test changes it.
     'team_binding' => env('TEAM_BINDING', 'scoped'),
 
     /*
