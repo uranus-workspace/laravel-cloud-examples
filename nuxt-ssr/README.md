@@ -9,13 +9,16 @@ When a Redis or Valkey cache is attached, `server/plugins/cache-storage.ts` move
 | Setting | Value |
 | --- | --- |
 | Root directory | `nuxt-ssr` |
-| Start command | `node .output/server/index.mjs` |
+| Build command | `npm run build` (Cloud runs `npm ci` before it) |
+| Start command | `node .output/server/index.mjs` (Cloud's default) |
 | Deploy command | `npm run migrate` |
 | Database | Postgres, same region as the app |
 | Cache | Valkey, same region as the app (optional) |
 | Variables | `NUXT_ADMIN_TOKEN`, and `NUXT_PUBLIC_BANNER` if you want a banner |
 
-Leave `HOST`, `NITRO_HOST` and `NITRO_PRESET` unset.
+Leave `HOST`, `NITRO_HOST` and `NITRO_PRESET` unset. Without them the server listens on `[::]:3000`, which is what Cloud needs.
+
+Cloud's Valkey only accepts TLS connections that send the server name, so the plugin passes `tls.servername`. With only the `rediss://` URL, ioredis fails with "Connection is closed".
 
 ## Run it locally
 
