@@ -11,12 +11,19 @@ let client;
 
 function redis() {
   if (!client) {
+    const url = new URL(process.env.REDIS_URL);
     client = createClient({
-      url: process.env.REDIS_URL,
+      url: url.href,
       // Fail at once while disconnected instead of queueing, so a page
       // never waits on a cache that is down.
       disableOfflineQueue: true,
-      socket: { connectTimeout: 2000, reconnectStrategy: (n) => Math.min(n * 100, 2000) },
+      socket: {
+        connectTimeout: 2000,
+        reconnectStrategy: (n) => Math.min(n * 100, 2000),
+        // Laravel Cloud's Valkey resets a TLS connection that names no
+        // server, and the client does not send the name on its own.
+        ...(url.protocol === "rediss:" && { tls: true, servername: url.hostname }),
+      },
     });
     client.on("error", (err) => console.error("cache: redis error", err.message));
     client.connect().catch(() => {});
