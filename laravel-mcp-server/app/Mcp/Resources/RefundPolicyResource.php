@@ -6,8 +6,12 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\MimeType;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Uri;
 use Laravel\Mcp\Server\Resource;
 
+#[Name('refund-policy')]
+#[Uri('shop://policies/refunds')]
 #[MimeType('text/markdown')]
 #[Description('The shop refund policy. Read it before refunding an order.')]
 class RefundPolicyResource extends Resource

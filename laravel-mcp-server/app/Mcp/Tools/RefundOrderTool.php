@@ -9,13 +9,17 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsDestructive]
 #[IsIdempotent]
-#[Description('Refunds part or all of an order. Read the refund policy resource first. Send the same idempotency_key when you retry: a refund with a key that was already used is not made twice.')]
+#[Name('refund-order')]
+#[Title('Refund an order')]
+#[Description('Refunds part or all of an order. Read the refund-policy resource first. Send the same idempotency_key when you retry: a refund with a key that was already used is not made twice.')]
 class RefundOrderTool extends Tool
 {
     public function shouldRegister(Request $request): bool

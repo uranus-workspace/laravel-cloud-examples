@@ -8,10 +8,14 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
+#[Name('search-orders')]
+#[Title('Search orders')]
 #[Description('Finds orders by customer name or email, or by status. Returns at most 10, newest first. Use get-order for the details of one order.')]
 class SearchOrdersTool extends Tool
 {

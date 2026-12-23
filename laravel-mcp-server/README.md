@@ -6,10 +6,10 @@ the token's abilities decide which tools they see.
 
 | Tool | Ability | Notes |
 | --- | --- | --- |
-| `search-orders-tool` | any token | read only, structured output |
-| `get-order-tool` | any token | read only, includes `refundable_cents` |
-| `add-order-note-tool` | `orders:write` | signed with the token owner's name |
-| `refund-order-tool` | `orders:refund` | destructive, needs an `idempotency_key` |
+| `search-orders` | any token | read only, structured output |
+| `get-order` | any token | read only, includes `refundable_cents` |
+| `add-order-note` | `orders:write` | signed with the token owner's name |
+| `refund-order` | `orders:refund` | destructive, needs an `idempotency_key` |
 
 There is also one resource, the refund policy, in Markdown.
 
