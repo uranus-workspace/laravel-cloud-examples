@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createClient } from "redis";
 
 // One cache for every replica. Without this file each replica keeps its own
@@ -5,7 +7,17 @@ import { createClient } from "redis";
 // that received the request.
 
 const TTL_SECONDS = 24 * 60 * 60;
-const PREFIX = "next:";
+// The cache outlives a deploy. A page saved by the previous build points at
+// that build's JavaScript files, which the new release no longer serves, so
+// every build gets its own keys.
+const BUILD_ID = (() => {
+  try {
+    return readFileSync(join(process.cwd(), ".next", "BUILD_ID"), "utf8").trim();
+  } catch {
+    return "dev";
+  }
+})();
+const PREFIX = `next:${BUILD_ID}:`;
 
 let client;
 let ready;
