@@ -28,9 +28,8 @@ cargo run -- schedule:work    # in a third, or run `monitors:check` by hand
 
 Create an application from this repository with the root directory set to `laravel-rust-uptime`, then:
 
-- Build commands: `cargo build --release` and `npm ci && npm run build`
-- Deploy command: `./target/release/uptime migrate --force`
-- Attach a Serverless Postgres database in the same region.
+- Cloud detects Laravel Rust and fills in the build (`npm ci`, `npm run build`, `cargo build --release`) and the start command (`/var/www/bin/uptime`). Keep them.
+- Attach a Serverless Postgres database in the same region. Cloud then turns on the deploy command `/var/www/bin/uptime migrate --force`.
 - Add a managed queue and set `QUEUE_CONNECTION=cloud`.
 - Turn on the Scheduler toggle on the App cluster.
 
