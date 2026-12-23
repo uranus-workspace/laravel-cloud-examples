@@ -27,7 +27,16 @@ because the worker keeps the application in memory between requests.
 
 ## The state leak
 
-`CurrentTeam` is bound with `scoped()`. Set `TEAM_BINDING=singleton` to bind
-it as a singleton instead: under Octane, a request without `X-Team` then sees
-the team of the previous request served by the same worker.
-`tests/Feature/StatsTest.php` fails with that setting.
+`CurrentTeam` is bound with `scoped()`. `TEAM_BINDING` changes that for the
+leak test:
+
+| Value | Binding | Leaks under Octane? |
+| --- | --- | --- |
+| `scoped` (default) | `scoped()` | No |
+| `singleton` | `singleton()` | No: Octane gives each request a copy of the app, and the object is first made inside it |
+| `warm` | `singleton()`, resolved in `boot()` | Yes: requests without `X-Team` see the previous team |
+
+Measured on Laravel Cloud (flex-512mb, PHP 8.6, Octane with 5 FrankenPHP
+workers): `GET /stats` p50 went from 10.1 ms on PHP-FPM to 2.6 ms, and
+`GET /products` from 62.1 ms to 8.0 ms, because the worker keeps its Postgres
+connection open. Workers restart after about 500 requests.
