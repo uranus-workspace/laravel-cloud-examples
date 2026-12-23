@@ -1,0 +1,18 @@
+framework:
+    messenger:
+        routing:
+            # The bundle's ready-made transport, pointed at the managed queue
+            # Laravel Cloud attaches to the environment.
+            App\Message\GenerateReport: cloud
+
+when@dev:
+    framework:
+        messenger:
+            transports:
+                cloud: 'sync://'
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                cloud: 'in-memory://'
