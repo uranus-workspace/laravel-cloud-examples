@@ -15,9 +15,10 @@ export default defineNitroPlugin(() => {
       base: "nuxt",
       // Laravel Cloud's Valkey resets TLS connections that name no server.
       tls: protocol === "rediss:" ? { servername: hostname } : undefined,
-      // Fail fast while disconnected, so a request falls back to the
-      // database instead of waiting on the cache.
-      enableOfflineQueue: false,
+      // The client connects on first use, so the first request queues behind
+      // the handshake. If Valkey is down, give up after 500 ms and let the
+      // request go to the database.
+      commandTimeout: 500,
       maxRetriesPerRequest: 1,
       connectTimeout: 2000,
     }),
