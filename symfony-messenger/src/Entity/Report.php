@@ -40,6 +40,11 @@ class Report
         return $this->id;
     }
 
+    public function getAttempts(): int
+    {
+        return $this->attempts;
+    }
+
     public function markStarted(): void
     {
         ++$this->attempts;

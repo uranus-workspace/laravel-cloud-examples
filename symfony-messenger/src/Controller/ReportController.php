@@ -38,7 +38,11 @@ final class ReportController
         $em->persist($report);
         $em->flush();
 
-        $bus->dispatch(new GenerateReport($report->getId(), $request->query->getInt('seconds', 2)));
+        $bus->dispatch(new GenerateReport(
+            $report->getId(),
+            $request->query->getInt('seconds', 2),
+            $request->query->getInt('fail', 0),
+        ));
 
         return new JsonResponse($report->toArray(), Response::HTTP_ACCEPTED);
     }

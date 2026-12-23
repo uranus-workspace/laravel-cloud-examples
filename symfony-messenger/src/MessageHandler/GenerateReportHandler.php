@@ -26,6 +26,10 @@ final readonly class GenerateReportHandler
         $report->markStarted();
         $this->em->flush();
 
+        if ($report->getAttempts() <= $message->failures) {
+            throw new \RuntimeException(sprintf('Attempt %d failed on purpose.', $report->getAttempts()));
+        }
+
         // Stands in for the slow part: building a PDF, calling an API.
         sleep($message->seconds);
 

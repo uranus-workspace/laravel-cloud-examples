@@ -1,8 +1,15 @@
 framework:
     messenger:
+        transports:
+            # Only the retry policy: the DSN comes from the bundle's ready-made
+            # transport, which points at the environment's managed queue.
+            cloud:
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000
+                    multiplier: 2
+
         routing:
-            # The bundle's ready-made transport, pointed at the managed queue
-            # Laravel Cloud attaches to the environment.
             App\Message\GenerateReport: cloud
 
 when@dev:
