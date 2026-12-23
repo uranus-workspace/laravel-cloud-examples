@@ -28,3 +28,29 @@ SQLite. The test suite runs on SQLite.
 2. Create a Serverless Postgres database in the same region and attach it.
    Cloud adds `php artisan migrate --force` to the deploy commands.
 3. Deploy, then run `php artisan orders:seed 200000` from the Commands tab.
+
+## What I measured
+
+On Laravel Cloud, Serverless Postgres 18 (0.25 to 1 CU) in us-east-2,
+200,000 orders:
+
+- Seeding 200,000 rows: 1.0 s.
+- Latest orders of one customer: 8.48 ms with a sequential scan, 0.05 ms with
+  the index. The concurrent index build took 149 ms.
+- An `ALTER TABLE` waiting behind an 8 second read transaction made plain
+  reads wait 5.8 s. With `lock_timeout = '2s'` the `ALTER` failed after 2 s
+  and the reads went through.
+- First connection after more than 60 s idle: 618 to 657 ms. Awake: 30 to
+  40 ms.
+- Point-in-time restore to 4 s before deleting 49,914 rows: a new cluster in
+  about 30 s, and `\copy` put the rows back in 0.26 s.
+
+## Copying rows back from a restored cluster
+
+The command shell has no `DB_*` variables, so read the settings through
+Artisan in the same command and never print them:
+
+    eval "$(php artisan tinker --execute '$c = config("database.connections.pgsql"); echo "export PGUSER=".escapeshellarg($c["username"])." PGPASSWORD=".escapeshellarg($c["password"])." PGDATABASE=".escapeshellarg($c["database"])." LIVE=".escapeshellarg($c["host"]);')"
+    export PGSSLMODE=require
+    psql -h <restored-host> -c "\copy (select * from orders where status = 'paid') to stdout" \
+      | psql -h "$LIVE" -c "\copy orders from stdin"
