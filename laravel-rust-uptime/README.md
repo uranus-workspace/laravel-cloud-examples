@@ -1,6 +1,6 @@
 # Uptime checker in Laravel Rust
 
-A small uptime checker built with [Laravel Rust](https://github.com/laravel/rust) 0.5 and deployed to Laravel Cloud.
+A small uptime checker built with [Laravel Rust](https://github.com/laravel/rust) 0.7 and deployed to Laravel Cloud.
 
 - Add a monitor (a name and an `https` URL) on the dashboard at `/`.
 - `monitors:check` queues one `CheckMonitor` job per monitor. The scheduler runs it every minute.
