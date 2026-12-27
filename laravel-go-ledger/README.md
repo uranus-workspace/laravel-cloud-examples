@@ -1,6 +1,6 @@
 # A small ledger on Laravel Go
 
-A double-entry ledger API built with [Laravel Go](https://laravel.com/go/docs) 0.5 and MySQL,
+A double-entry ledger API built with [Laravel Go](https://laravel.com/go/docs) 0.7 and MySQL,
 used in the tutorial
 [Your first app with Laravel Go: a ledger on Laravel Cloud](https://uranus.com.br/blog/your-first-app-with-laravel-go).
 
